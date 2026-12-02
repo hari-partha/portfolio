@@ -1,15 +1,24 @@
 import { BitsizeReaderLayout } from '@/components/blog/reader/BitsizeReaderLayout';
 import { ReaderParagraph, ReaderPullQuote } from '@/components/blog/reader/ReaderBlocks';
 import { COOKING_UP_THEORY } from './cookingUpTheoryData';
+import { isPostHidden } from '@/data/brainfoodPosts';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Cooking up a Theory · Hari Parthasarathy',
-  description:
-    'A theory about kitchens, parents, and what your recipe style says about the way you move through the world.',
-};
+const HREF = '/soulfood/posts/cooking-up-a-theory';
+
+export function generateMetadata(): Metadata {
+  if (isPostHidden(HREF)) return {};
+  return {
+    title: 'Cooking up a Theory · Hari Parthasarathy',
+    description:
+      'A theory about kitchens, parents, and what your recipe style says about the way you move through the world.',
+  };
+}
 
 export default function CookingUpTheoryPostPage() {
+  if (isPostHidden(HREF)) notFound();
+
   const { pullQuote, paragraphs } = COOKING_UP_THEORY;
 
   return (
