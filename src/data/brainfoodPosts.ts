@@ -12,6 +12,8 @@ export type ArchivePost = {
   /** If set, card is hidden until this instant (inclusive). Live posts only. */
   publishAt?: Date;
   comingSoon?: boolean;
+  /** Taken down for now: no card on /musings and its page returns 404. Remove to republish. */
+  hidden?: boolean;
 };
 
 const allPosts: ArchivePost[] = [
@@ -94,6 +96,7 @@ const allPosts: ArchivePost[] = [
       'A theory about kitchens, parents, and what your recipe style says about the way you move through the world.',
     href: '/soulfood/posts/cooking-up-a-theory',
     date: 'May 2026',
+    hidden: true,
   },
 ];
 
@@ -101,10 +104,16 @@ const FORMAT_ORDER: Record<PostFormat, number> = { bitsize: 0, bytesize: 1 };
 
 export function getVisibleArchivePosts(now: Date = new Date()): ArchivePost[] {
   return allPosts.filter((post) => {
+    if (post.hidden) return false;
     if (post.comingSoon) return true;
     if (!post.publishAt) return true;
     return now.getTime() >= post.publishAt.getTime();
   });
+}
+
+/** True when the post at `href` is flagged `hidden` — its page should 404. */
+export function isPostHidden(href: string): boolean {
+  return allPosts.some((post) => post.href === href && post.hidden);
 }
 
 /** Tile label on the musings grid, e.g. "Brainfood Bitsize". */
